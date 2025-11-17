@@ -113,7 +113,7 @@ The negative expression can be written in two ways:
 
 A _text keyword_ can be a single word such as `ocean`.
 > [!WARNING]
-> Due to incomplete implementation, this [stemmed](#word_stemming) word is not correctly highlighted.
+> Due to incomplete implementation, the word is not correctly highlighted when a [stemmed](#word_stemming) variant is used.
 
 A _text keyword_ can also be successive words enclosed in quotes such as `"pacific ocean"`.
 > [!WARNING]
