@@ -47,13 +47,29 @@ The user can also manually set a prefix in the search query using the syntax `se
 <a id="logical_operators"></a>
 ## Logical operators
 
+A _text keyword_ can be surrounded by logical operators provided by the PostgreSQL [Full Text Search](#full_text_search) engine.
+
+⚠️ These logical operators cannot be applied on a _name-value keyword_.
+
+PostgreSQL provides:
+- `!` : logical NOT
+- `&` : logical AND, which is the default operator between _text keywords_
+- `|` : logical OR
+- `(` and `)` : parentheses can be used to control nesting of operators. Without parentheses, `|` binds least tightly, then `&`, and `!` most tightly.
+
+For example: `ocean & ( pacific | atlantic ) & ! sea )`
+**TODO: Make this work**
+
+⚠️ Due to current parser limitations, please surround operators by spaces, in order to have the words highlighted. 
+**TODO: check this highlighting => multiple words?**
+
 <a id="date_keyword"></a>
-# TODO
-For example, `@yesterday` or `@2024-11-03`. Please note that due to incomplete implementation, special date keywords like yesterday might not match all articles if user timezone is different from tt-rss internal timezone. **⚠️ Look at this**
+# Date name-value keyword
+
+For example, `@yesterday` or `@2024-11-03`. Please note that due to incomplete implementation, special date keywords like yesterday might not match all articles if user timezone is different from tt-rss internal timezone. **TODO Look at this**
 
 
 # Quoting
 
 
-⚠️
 
