@@ -18,7 +18,7 @@ A keyword can also be a _name-value keyword_. They are specific to tt-rss:
 A keyword can also be a _date keyword_. It is specific to tt-rss:
 - `@{date}` - match by article publication [date](#date_keyword)
 
-A keyword starting with "-" is considered a negative match. It can be applied on any type of keyword. For example `-unwanted`, `-"unwanted words"`, `-title:unwanted`, `-tag:"unwanted words"` of `-@yesterday`.
+A keyword starting with "-" is considered a negative match. It can be applied on any type of keyword. For example `-unwanted`, `-"unwanted words"`, `-title:unwanted`, `-tag:"unwanted words"` or `-@yesterday`.
 
 A logical AND operator is applied between keywords. For example `ocean "tree flower" note:true -title:"orange color"` searches for articles containing the word _ocean_ (with [stemming](#word_stemming)) AND the sentence _"tree flower"_ (with [stemming](#word_stemming)) AND a note AND a title not containing the string _"orange color"_. This _AND_ must not be written, it is applied by default.
 
@@ -53,7 +53,8 @@ The user can also manually set a prefix in the search query using the syntax `se
 
 A _text keyword_ can be surrounded by logical operators provided by the PostgreSQL [Full Text Search](#full_text_search) engine.
 
-⚠️ Due to current parser limitations, these logical operators cannot be applied on a _name-value keyword_ nor on a _date keyword_.
+> [!WARNING]
+> Due to current parser limitations, these logical operators cannot be applied on a _name-value keyword_ nor on a _date keyword_.
 
 PostgreSQL provides:
 - `!` : logical NOT
@@ -64,7 +65,14 @@ PostgreSQL provides:
 For example: `ocean & ( pacific | atlantic ) & ! "black sea" )`
 **TODO fix the current implementation with the good regexp**
 
-⚠️ Due to current parser limitations, please surround operators by spaces. Spaces are **compulsory** around words enclosed in quotes such as `"black sea"`, otherwise the parser does not detect the quotes. Spaces are _recommended_ around single words such as `atlantic`, otherwise the word is not highlighted (please also see [highlighting limitations](#highlighting_limitations)).
+> [!WARNING]
+> Due to current parser limitations, please surround operators by spaces. Spaces are **compulsory around words enclosed in quotes** such as `"black sea"`, otherwise the parser does not detect the quotes. Spaces are **recommended around single words** such as `atlantic`, otherwise the word is not highlighted (please also see [highlighting limitations](#highlighting_limitations)).
+
+> [!WARNING]
+> Due to current parser limitations, when at least one operator is detected, Tiny Tiny RSS does not apply the default _AND_ operator. Tiny Tiny RSS expects the whole query to be well formatted. For example `one two` works because no operator is detected, so tt-rss adds the _AND_. However, `one two & three` fails because tt-rss detects the `&` operator, so expects the whole query to be well formatted, and does not add the missing `&` between the two first words.
+
+> [!TIP]
+> When a search query contains _name-value/date keywords_ and _text keywords using logical operators_, it is recommended to write the _text keywords_ at the end (or the beginning), and to surround them with parenthesis. For example when the user reads `-title:submarine @yesterday (pacific | atlantic)` one can easily understand that the parenthesis contains a complex fragment, that has to be well formatted with no missing operator.
 
 <a id="date_keyword"></a>
 # Date keyword
@@ -74,35 +82,40 @@ A _date keyword_ can filter articles based on their publication date:
 - `@2024-11-03`
 - **TODO**
 
-⚠️ Please note that due to incomplete implementation, special date keywords like yesterday might not match all articles if user timezone is different from tt-rss internal timezone. **TODO Look at this**
+> [!WARNING]
+> Please note that due to incomplete implementation, special date keywords like yesterday might not match all articles if user timezone is different from tt-rss internal timezone. **TODO Look at this**
 
 <a id="quoting_variants"></a>
 # Quoting variants
 
-When a _text keyword_ contains spaces, and is negated, it can be written with two ways:
+When a _text keyword_ contains spaces, and is negated, it can be written in two ways:
 - `-"pacific ocean"` - the recommended usage because it is more readable
 - `"-pacific ocean"`
 
-When a _name-value keyword_ contains spaces, it can be written with two ways:
+When a _name-value keyword_ contains spaces, it can be written in two ways:
 - `title:"two words"` - the recommended usage because it is more readable
 - `"title:two words"`
 
-The negative expression can be written with two ways:
+The negative expression can be written in two ways:
 - `-title:"two words"` - the recommended usage because it is more readable
 - `"-title:two words"`
 
-When a _date keyword_ contains spaces, it can be written with two ways:
+When a _date keyword_ contains spaces, it can be written in two ways:
 - `@"two words"` - the recommended usage because it is more readable
 - `"@two words"`
 
-The negative expression can be written with two ways:
+The negative expression can be written in two ways:
 - `-@"two words"` - the recommended usage because it is more readable
 - `"-@two words"`
 
 <a id="highlighting_limitations"></a>
 # Highlighting limitations
 
-A _text keyword_ can be a single word such as `ocean`. ⚠️ Due to incomplete implementation, the [stemmed](#word_stemming) word is not correctly highlighted.
+A _text keyword_ can be a single word such as `ocean`.
+> [!WARNING]
+> Due to incomplete implementation, this [stemmed](#word_stemming) word is not correctly highlighted.
 
-A _text keyword_ can also be successive words enclosed in quotes such as `"pacific ocean"`. ⚠️ Due to incomplete implementation, these successive words are not highlighted.
+A _text keyword_ can also be successive words enclosed in quotes such as `"pacific ocean"`.
+> [!WARNING]
+> Due to incomplete implementation, these successive words are not highlighted.
 
