@@ -129,7 +129,7 @@ A [text keyword](#text_keyword) can also be successive words enclosed in quotes 
 
 **TODO: implement a better highlighting system, and document it**
 
-**TODO nested ! ! **
+**TODO nested negation**
 
 
 <a id="undetected_errors"></a>
