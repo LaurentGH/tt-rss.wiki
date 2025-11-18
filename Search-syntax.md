@@ -3,9 +3,9 @@
 
 A search query consists of one or several keywords.
 
-A keyword can be a _text keyword_. A text keyword is a single word such as `ocean`, or successive words enclosed in quotes such as `"pacific ocean"`. These keywords are searched using PostgreSQL [Full Text Search](#full_text_search) engine. This engine supports [word stemming](#word_stemming), and [logical operators](#logical_operators).
+<a id="text_keyword"></a>A keyword can be a **text keyword**. A text keyword is a single word such as `ocean`, or successive words enclosed in quotes such as `"pacific ocean"`. These keywords are searched using PostgreSQL [Full Text Search](#full_text_search) engine. This engine supports [word stemming](#word_stemming), and [logical operators](#logical_operators).
 
-A keyword can also be a _name-value keyword_. They are specific to tt-rss:
+<a id="namevalue_keyword"></a>A keyword can also be a **name-value keyword**:
 - `star:true`, `star:false` - match starred or not starred articles 
 - `unread:true`, `unread:false` - match unread or read articles 
 - `pub:true`, `pub:false` - match published or unpublished articles
@@ -15,19 +15,20 @@ A keyword can also be a _name-value keyword_. They are specific to tt-rss:
 - `label:true`, `label:false`, `label:somelabel`, `label:"two words"` - match articles with a label, no label, or belonging to the specified label (exact-string match)
 - `tag:true`, `tag:false`, `tag:sometag`, `tag:"two words"` - match articles with a tag, no tag, or associated to the specified tag (exact-string match)
 
-A keyword can also be a _date keyword_. It is specific to tt-rss:
-- `@{date}` - match by article publication [date](#date_keyword)
+A keyword can also be a **date keyword**:
+- `@somedate` - match by article publication [date](#date_keyword)
 
-A keyword starting with "-" is considered a negative match. It can be applied on any type of keyword. For example `-unwanted`, `-"unwanted words"`, `-title:unwanted`, `-tag:"unwanted words"` or `-@yesterday`.
+A keyword starting with `-` (negative sign) is considered a negative match. The `-` can be applied before any type of keyword. For example `-unwanted`, `-"unwanted words"`, `-title:unwanted`, `-tag:"unwanted words"` or `-@yesterday`.
 
-A logical AND operator is applied between keywords. For example `ocean "tree flower" note:true -title:"orange color"` searches for articles containing the word _ocean_ (with [stemming](#word_stemming)) AND the sentence _"tree flower"_ (with [stemming](#word_stemming)) AND a note AND a title not containing the string _"orange color"_. This _AND_ must not be written, it is applied by default.
+A logical `AND` operator is applied between keywords. For example `ocean "tree flower" note:true -title:"orange color"` searches for articles containing the word _ocean_ (with [stemming](#word_stemming)) AND the sentence _"tree flower"_ (with [stemming](#word_stemming)) AND a note AND a title not containing the string _"orange color"_. This _AND_ must not be written, it is applied by default.
 
-Other [logical operators](#pg_logic) are only supported around a _text keyword_ (single word or successive words), because they are processed by PostgreSQL [Full Text Search](#full_text_search) engine. A _name-value keyword_ or _date keyword_ does not support those PostgreSQL [logical operators](#logical_operators).
+Other [logical operators](#logical_operators) are only supported around a [text keyword](#text_keyword), because they are processed by PostgreSQL [Full Text Search](#full_text_search) engine. A [name-value keyword](#namevalue_keyword) or [date keyword](#date_keyword) does not support those PostgreSQL [logical operators](#logical_operators).
+
 
 <a id="full_text_search"></a>
 # PostgreSQL Full Text Search
 
-Tiny Tiny RSS uses a PostgreSQL database, providing a [Full Text Search](https://www.postgresql.org/docs/current/textsearch-intro.html) engine.
+Tiny Tiny RSS uses a PostgreSQL database, providing a [Full Text Search engine](https://www.postgresql.org/docs/current/textsearch-intro.html) (external link).
 
 It supports two main features:
 - [Word stemming](#word_stemming)
@@ -38,7 +39,7 @@ It supports two main features:
 
 Word stemming is a process to find the stem (root) of a word. For example, in English the words _security_, _secure_ and _secured_ all share the same stem: _secur_. PostgreSQL names this stem a _lexeme_. A _lexeme_ is a normalized string so that different forms of the same word are made alike.
 
-Word stemming is only available for _text keywords_.
+Word stemming is only available for [text keywords](#text_keyword).
 
 Here is a full example. A RSS feed provides an article containing the word _security_. If the user has configured the language of this feed as English, then this word _security_ is stored in the database as its lexeme _secur_. Later, the user opens the search form, selects the English language, and searches for _secured_. Tiny Tiny RSS sends _secured_ to PostgreSQL, which converts this query to the lexeme _secur_. As both lexemes are identical, the article containing _security_ matches the search query _secured_.
 
@@ -51,10 +52,10 @@ The user can also manually set a prefix in the search query using the syntax `se
 <a id="logical_operators"></a>
 ## Logical operators
 
-A _text keyword_ can be surrounded by logical operators provided by the PostgreSQL [Full Text Search](#full_text_search) engine.
+A [text keyword](#text_keyword) can be surrounded by logical operators provided by the PostgreSQL [Full Text Search](#full_text_search) engine.
 
 > [!WARNING]
-> Due to current parser limitations, these logical operators cannot be applied on a _name-value keyword_ nor on a _date keyword_.
+> Due to current parser limitations, these logical operators cannot be applied on a [name-value keyword](#namevalue_keyword) nor on a [date keyword](#date_keyword).
 
 PostgreSQL provides:
 - `!` : logical NOT
@@ -62,17 +63,24 @@ PostgreSQL provides:
 - `|` : logical OR
 - `(` and `)` : parentheses can be used to control nesting of operators. Without parentheses, `|` binds least tightly, then `&`, and `!` most tightly.
 
-For example: `ocean & ( pacific | atlantic ) & ! "black sea" )`
+For example: `ocean & ( ( pacific | atlantic ) & ! "black sea" )`
 **TODO fix the current implementation with the good regexp**
 
 > [!WARNING]
-> Due to current parser limitations, please surround operators by spaces. Spaces are **compulsory around words enclosed in quotes** such as `"black sea"`, otherwise the parser does not detect the quotes. Spaces are **recommended around single words** such as `atlantic`, otherwise the word is not highlighted (please also see [highlighting limitations](#highlighting_limitations)).
+> Due to current parser limitations, the handling of space is important:
+> - Spaces are **compulsory around words enclosed in quotes** such as `"black sea"`, otherwise the parser does not detect the quotes.
+> - Spaces are **recommended around single words** such as `atlantic`, otherwise the word is not highlighted (please also see [highlighting limitations](#highlighting_limitations)).
+> - Spaces are **recommended around logical operators**, otherwise highlighting may not work correctly.
 
 > [!WARNING]
-> Due to current parser limitations, when at least one operator is detected, Tiny Tiny RSS does not apply the default _AND_ operator. Tiny Tiny RSS expects the whole query to be well formatted. For example `one two` works because no operator is detected, so tt-rss adds the _AND_. However, `one two & three` fails because tt-rss detects the `&` operator, so expects the whole query to be well formatted, and does not add the missing `&` between the two first words.
+> Due to current parser limitations, when at least one operator is detected, Tiny Tiny RSS does not apply the default _AND_ operator. Tiny Tiny RSS expects the whole query to be well formatted. For example the query `one two` works because no operator is detected, so tt-rss adds the _AND_. However, `one two & three` fails because tt-rss detects the `&` operator, so expects the whole query to be well formatted, and does not add the missing `&` between the words `one` and `two`.
 
 > [!TIP]
-> When a search query contains _name-value/date keywords_ and _text keywords using logical operators_, it is recommended to write the _text keywords_ at the end (or the beginning), and to surround them with parenthesis. For example when the user reads `-title:submarine @yesterday (pacific | atlantic)` one can easily understand that the parenthesis contains a complex fragment, that has to be well formatted with no missing operator.
+> When a search query contains [name-value](#namevalue_keyword)/[date](#date_keyword) keywords and [text keywords](#text_keyword) using _logical operators_, it is recommended to write the [text keywords](#text_keyword) at the end (or the beginning), and to surround them with parenthesis. For example when reading `-title:submarine @yesterday ( pacific | atlantic )` one can easily understand that the parenthesis contains a complex fragment, that has to be well formatted with no missing operator.
+
+> [!WARNING]
+> Due to current parser limitations, the `-` negation does not work before a parenthesis. It only works before a [text keyword](#text_keyword). When a parenthesis group needs to be negated, use the `!` operator. For example: `-title:submarine @yesterday ( ! ( pacific | atlantic ) )`
+
 
 <a id="date_keyword"></a>
 # Date keyword
@@ -88,11 +96,11 @@ A _date keyword_ can filter articles based on their publication date:
 <a id="quoting_variants"></a>
 # Quoting variants
 
-When a _text keyword_ contains spaces, and is negated, it can be written in two ways:
+When a [text keyword](#text_keyword) contains spaces, and is negated, it can be written in two ways:
 - `-"pacific ocean"` - the recommended usage because it is more readable
 - `"-pacific ocean"`
 
-When a _name-value keyword_ contains spaces, it can be written in two ways:
+When a [name-value keyword](#namevalue_keyword) contains spaces, it can be written in two ways:
 - `title:"two words"` - the recommended usage because it is more readable
 - `"title:two words"`
 
@@ -100,7 +108,7 @@ The negative expression can be written in two ways:
 - `-title:"two words"` - the recommended usage because it is more readable
 - `"-title:two words"`
 
-When a _date keyword_ contains spaces, it can be written in two ways:
+When a [date keyword](#date_keyword) contains spaces, it can be written in two ways:
 - `@"two words"` - the recommended usage because it is more readable
 - `"@two words"`
 
@@ -111,11 +119,36 @@ The negative expression can be written in two ways:
 <a id="highlighting_limitations"></a>
 # Highlighting limitations
 
-A _text keyword_ can be a single word such as `ocean`.
+A [text keyword](#text_keyword) can be a single word such as `ocean`.
 > [!WARNING]
 > Due to incomplete implementation, the word is not correctly highlighted when a [stemmed](#word_stemming) variant is used.
 
-A _text keyword_ can also be successive words enclosed in quotes such as `"pacific ocean"`.
+A [text keyword](#text_keyword) can also be successive words enclosed in quotes such as `"pacific ocean"`.
 > [!WARNING]
 > Due to incomplete implementation, these successive words are not highlighted.
+
+**TODO: implement a better highlighting system, and document it**
+
+**TODO nested ! ! **
+
+
+<a id="undetected_errors"></a>
+# Undetected errors
+
+> [!WARNING]
+> Due to current parser limitations, most syntax errors are undetected. When user enters a badly formatted search query, it is incorrectly parsed, no message is displayed, and the results are unexpected.
+
+
+<a id="contributions"></a>
+# Contributions are welcome
+
+The current search query parser implements a basic keyword splitting. It works in most cases, but has the disadvantages presented above.
+
+It is maintained with best effort until someone volunteers to create a full parser with:
+- logical operators and grouping around any type of keyword
+- highlighting supported in all cases
+- detection of invalid queries, with a warning displayed
+
+Contributions are welcome!
+
 
