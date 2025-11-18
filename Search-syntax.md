@@ -54,7 +54,7 @@ The user can also manually set a prefix in the search query using the syntax `se
 
 A [text keyword](#text_keyword) can be surrounded by logical operators provided by the PostgreSQL [Full Text Search](#full_text_search) engine.
 
-> [!WARNING]
+> [!NOTE]
 > Due to current parser limitations, these logical operators cannot be applied on a [name-value keyword](#namevalue_keyword) nor on a [date keyword](#date_keyword).
 
 PostgreSQL provides:
@@ -64,7 +64,6 @@ PostgreSQL provides:
 - `(` and `)` : parentheses can be used to control nesting of operators. Without parentheses, `|` binds least tightly, then `&`, and `!` most tightly.
 
 For example: `ocean & ( ( pacific | atlantic ) & ! "black sea" )`
-**TODO fix the current implementation with the good regexp**
 
 > [!WARNING]
 > Due to current parser limitations, the handling of space is important:
@@ -78,7 +77,7 @@ For example: `ocean & ( ( pacific | atlantic ) & ! "black sea" )`
 > [!TIP]
 > When a search query contains [name-value](#namevalue_keyword)/[date](#date_keyword) keywords and [text keywords](#text_keyword) using _logical operators_, it is recommended to write the [text keywords](#text_keyword) at the end (or the beginning), and to surround them with parenthesis. For example when reading `-title:submarine @yesterday ( pacific | atlantic )` one can easily understand that the parenthesis contains a complex fragment, that has to be well formatted with no missing operator.
 
-> [!WARNING]
+> [!TIP]
 > Due to current parser limitations, the `-` negation does not work before a parenthesis. It only works before a [text keyword](#text_keyword). When a parenthesis group needs to be negated, use the `!` operator. For example: `-title:submarine @yesterday ( ! ( pacific | atlantic ) )`
 
 
@@ -119,17 +118,14 @@ The negative expression can be written in two ways:
 <a id="highlighting_limitations"></a>
 # Highlighting limitations
 
-A [text keyword](#text_keyword) can be a single word such as `ocean`.
-> [!WARNING]
-> Due to incomplete implementation, the word is not correctly highlighted when a [stemmed](#word_stemming) variant is used.
+A [text keyword](#text_keyword) can be a single word such as `ocean`. If the article contains `ocean` or `oceanographer`, the `ocean` fragment is highlighted.
+A [text keyword](#text_keyword) can also be successive words enclosed in quotes such as `"pacific ocean"`. If the article contains `pacific oceanographer`, the `pacific ocean` fragment is highlighted.
+> [!NOTE]
+> Due to incomplete implementation, the word is not correctly highlighted when a [stemmed](#word_stemming) variant is used. For example, if the user searches for _secured_, articles containing _security_ are displayed, however as _secured_ is not in the content, it is not highlighted.
 
-A [text keyword](#text_keyword) can also be successive words enclosed in quotes such as `"pacific ocean"`.
-> [!WARNING]
-> Due to incomplete implementation, these successive words are not highlighted.
-
-**TODO: implement a better highlighting system, and document it**
-
-**TODO nested negation**
+If the searched word is prefixed by the negation `-`, it is not highlighted.
+> [!TIP]
+> Due to incomplete implementation, the negation with `!` is not detected, so words negated in a such way are still highlighted. Use the `-` sign instead.
 
 
 <a id="undetected_errors"></a>
