@@ -85,12 +85,15 @@ For example: `ocean & ( ( pacific | atlantic ) & ! "black sea" )`
 # Date keyword
 
 A _date keyword_ can filter articles based on their publication or update date:
-- `@2024-11-03`
+- `@2025-10-28` formatted as `@YYYY-MM-DD`
+- `@2025/10/28` formatted as `@YYYY/MM/DD`
+- `@28/10/2025` formatted as `@DD/MM/YYYY`
+- `@"28 oct 2025"`
+- `@"October 28"` (of the current year)
+- `@today`
 - `@yesterday`
+- `@"2 days ago"`
 - `@"last monday"`
-
-> [!WARNING]
-> Please note that due to incomplete implementation, _date keywords_ might not match all articles if user timezone is different from tt-rss internal timezone (UTC). An offset of more or less 12 hours is possible.
 
 > [!NOTE]
 > A _date keyword_ has to represent a fixed day. For example `@"last week"`, `@2023-11` or `@2024` cannot be used because they represent a range of several days.
